@@ -1,0 +1,79 @@
+# MIO: Memories in Orbit on Apple silicon Macs (CrossOver / NotProton)
+
+How to fix this error, and the crash a few seconds after launch that you get once you work around it:
+
+> **Incompatible GPU** — Your graphics card does not support Direct3D 12.0 with shader model 6.0, which is a minimum requirement to play MIO
+
+**Fix:** replace the D3DMetal 3.0 that CrossOver 26.x bundles with **D3DMetal 4** from Apple's Game Porting Toolkit 4.
+
+Tested on an M4 Pro with macOS 26, Steam for macOS, NotProton 1.3.0 (CrossOver 26.3 runner) and GPTK 4.0 beta 4. MIO reaches the main menu and keeps running.
+
+## Why it fails
+
+| Graphics backend | What MIO's log shows | Result |
+|---|---|---|
+| D3DMetal 3.0 (default) | `ignoring adapter AMD Compatibility Mode - shader model 6.0 not supported` | "Incompatible GPU" dialog |
+| DXVK (`CX_GRAPHICS_BACKEND=dxvk`, D3D12 goes through vkd3d) | `shader model support: 6.0` but `atomic64 on typed resources: 1` | Crashes after a few seconds |
+| **D3DMetal 4** | `shader model support: 6.6`, `max feature level: 12_2` | **Works** |
+
+On vkd3d the game sees 64-bit atomics, so it turns on its `V_ATOMICS_64` shader variants. Those variants need SM 6.6, so it throws them all away. The first time the menu needs one, it crashes:
+
+```
+ignoring variant V_ATOMICS_64 ... (required: 6.6 ; supported: 6.0)
+shader variant not found (shader: contours__scatter ; variant: V_NO_HEART_ATTACK)
+reached unreachable statement in '_bind_shader' (engine\gfx.cpp:1136)
+```
+
+The launch flags `--disable-gpu-pipe --disable-occlusion-culling`, which get suggested on Steam, don't prevent this. D3DMetal 4 reports SM 6.6, so the atomics variants load and nothing is missing.
+
+## Steps
+
+1. Download **Game Porting Toolkit 4.0** (beta 3 or later) from <https://developer.apple.com/download/all/?q=game%20porting%20toolkit>. It needs a free Apple ID.
+2. Open the `.dmg`, then open the **Evaluation environment for Windows games** disk image inside it.
+3. Quit Steam and CrossOver.
+4. Run:
+   ```sh
+   git clone https://github.com/LaansDole/mio-macos-fix && cd mio-macos-fix
+   ./fix.sh apply
+   ```
+   This updates every NotProton runner, plus `/Applications/CrossOver.app` if you have it. The original files are kept as `external.d3dm-stock` / `wine.d3dm-stock`.
+   - **CrossOver.app only:** macOS blocks writes to signed apps (even `sudo` doesn't help). Allow your terminal under *System Settings → Privacy & Security → App Management*, relaunch the terminal, and run the script again. NotProton runners live in `~/Library` and don't need this.
+5. Set MIO's Steam launch options to just `%command%`, or clear them. **Remove** `CX_GRAPHICS_BACKEND=dxvk` if you added it. In a CrossOver bottle, set the graphics backend back to **D3DMetal**.
+6. Launch MIO.
+
+To install into one specific `apple_gptk` folder only: `./fix.sh apply "/path/to/lib64/apple_gptk"`.
+
+## Check it worked
+
+```sh
+L=~/Library/Application\ Support/Steam/steamapps/compatdata/1672810/pfx/drive_c/users/steamuser/AppData/Local/MIO/Logs
+grep -E 'adapter|shader model support' "$L/$(ls -t "$L" | head -1)"
+grep -c 'ignoring variant V_ATOMICS_64' "$L/$(ls -t "$L" | head -1)"   # should print 0
+```
+
+In a CrossOver bottle the logs are at `<bottle>/drive_c/users/crossover/AppData/Local/MIO/Logs`.
+
+The adapter name `AMD Compatibility Mode` is normal for D3DMetal.
+
+## Undo / after updates
+
+```sh
+./fix.sh status   # D3DMetal version in each runner / CrossOver.app
+./fix.sh revert   # restore the stock D3DMetal 3.0
+```
+
+A CrossOver or NotProton runner update puts D3DMetal 3.0 back. If the "Incompatible GPU" dialog returns, run `./fix.sh apply` again.
+
+## Caveats
+
+- GPTK 4 is Apple **beta** software. It also changes D3DMetal for every other game in that runner or that CrossOver install. Use `revert` if something else breaks.
+- Changing files inside CrossOver.app breaks its code-signature seal. CrossOver still launches, and the D3DMetal libraries themselves are signed by Apple.
+- This repo doesn't include Apple's files. You download GPTK yourself.
+- If MIO freezes later on D3DMetal, NotProton users can try adding its `d3dmetal-freeze` / `d3dmetal-notifier` plugins in the launch options:
+  `NOTPROTON_PLUGIN_LIBS='$HOME/Library/Application Support/notproton/plugins/d3dmetal-notifier.dylib:$HOME/Library/Application Support/notproton/plugins/d3dmetal-freeze.dylib' %command%`
+  (write out your real home path; Steam doesn't expand `$HOME` inside quotes).
+
+## Credits
+
+- The D3DMetal 4 swap procedure comes from Apple's GPTK Read Me and from [webmonarch/crossover-dx12-fix](https://github.com/webmonarch/crossover-dx12-fix).
+- The NotProton runner layout comes from [MacGameFix](https://macgamefix.app/).
