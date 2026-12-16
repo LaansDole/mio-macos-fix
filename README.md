@@ -59,8 +59,15 @@ The launch flags `--disable-gpu-pipe --disable-occlusion-culling`, which get sug
    ```
    This updates every NotProton runner, plus `/Applications/CrossOver.app` if you have it. The original files are kept as `external.d3dm-stock` / `wine.d3dm-stock`.
    - **CrossOver.app only:** macOS blocks writes to signed apps (even `sudo` doesn't help). Allow your terminal under *System Settings → Privacy & Security → App Management*, relaunch the terminal, and run the script again. NotProton runners live in `~/Library` and don't need this.
-5. Set MIO's Steam launch options to just `%command%`, or clear them. **Remove** `CX_GRAPHICS_BACKEND=dxvk` if you added it. In a CrossOver bottle, set the graphics backend back to **D3DMetal**.
+5. Set MIO's Steam launch options to `%command% --disable-occlusion-culling`. In Steam inside a CrossOver bottle, use just `--disable-occlusion-culling`. **Remove** `CX_GRAPHICS_BACKEND=dxvk` if you added it, and in a CrossOver bottle set the graphics backend back to **D3DMetal**.
+   - Without `--disable-occlusion-culling`, D3DMetal can make background walls flicker or vanish as the camera moves, showing a purple or cyan backdrop. `--disable-gpu-pipe` isn't needed.
 6. Launch MIO.
+7. **Only if the black ink outlines are missing** on the High preset: this was reported on M1-generation GPUs, and Low looks better there. Run the optional one-byte patch that keeps the game off its 64-bit-atomics shader path:
+   ```sh
+   ./fix.sh no-atomics          # or: ./fix.sh no-atomics "<bottle>/drive_c/.../MIO/mio.exe"
+   ./fix.sh atomics             # undo
+   ```
+   The patch changes the `je` after the game's `all required int64 capabilities are set` check into a `jmp`. It finds that spot by its byte pattern and refuses any build where the pattern isn't there exactly once (tested on build r21756 / patch3-rc3). Steam's *Verify integrity of game files* and game updates also undo it. After patching, the log no longer prints `enabling atomic 64 shader variants`.
 
 To install into one specific `apple_gptk` folder only: `./fix.sh apply "/path/to/lib64/apple_gptk"`.
 
@@ -98,6 +105,7 @@ A CrossOver or NotProton runner update puts D3DMetal 3.0 back. If the "Incompati
 
 - The D3DMetal 4 swap procedure comes from Apple's GPTK Read Me and from [webmonarch/crossover-dx12-fix](https://github.com/webmonarch/crossover-dx12-fix).
 - The NotProton runner layout comes from [MacGameFix](https://macgamefix.app/).
+- The occlusion-culling flicker and the missing outlines on M1 came from a Steam community post by an M1 Max player (CrossOver 26.3, GPTK 4.0b3).
 
 ## Let an AI agent do it
 
