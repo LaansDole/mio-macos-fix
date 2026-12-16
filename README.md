@@ -8,6 +8,27 @@ How to fix this error, and the crash a few seconds after launch that you get onc
 
 Tested on an M4 Pro with macOS 26, Steam for macOS, NotProton 1.3.0 (CrossOver 26.3 runner) and GPTK 4.0 beta 4. MIO reaches the main menu and keeps running.
 
+## Requirements
+
+| What | Version | Link |
+|---|---|---|
+| Mac with Apple silicon (M1 or later) | — | — |
+| macOS | 15 Sequoia or later (GPTK 4 needs it; tested on 26) | — |
+| MIO: Memories in Orbit (Windows version on Steam) | Tested on build `pc-ship/patch3-rc3` (Feb 2026) | [Steam store](https://store.steampowered.com/app/1672810/MIO_Memories_in_Orbit/) |
+| **CrossOver** by CodeWeavers, the Wine layer that runs Windows games. Paid, with a free trial | 26.x (26.3 tested) or [CrossOver Preview](https://www.codeweavers.com/preview) | [codeweavers.com/crossover](https://www.codeweavers.com/crossover) |
+| **Apple Game Porting Toolkit 4**, which provides D3DMetal 4. Free, needs an Apple ID | 4.0 beta 3 or later (beta 4 tested) | [developer.apple.com/download](https://developer.apple.com/download/all/?q=game%20porting%20toolkit) |
+
+Pick **one** way to run Steam:
+
+| Setup | What you need | Link |
+|---|---|---|
+| **A. Mac Steam with NotProton** (tested) | [Steam for macOS](https://store.steampowered.com/about/) and **NotProton** 1.3.0+, which adds Steam Play to Mac Steam and uses CrossOver as the runner. Install: `brew install --cask notprotonnot/notproton/notproton` | [github.com/NotProtonNot/NotProton](https://github.com/NotProtonNot/NotProton) |
+| **B. Windows Steam in a CrossOver bottle** | Install the Windows version of Steam from CrossOver's "Install a Windows Application" list | [Steam on CodeWeavers](https://www.codeweavers.com/compatibility/crossover/steam) |
+
+Optional: **MacGameFix**, a set of per-game fixes and NotProton plugins for CrossOver. MIO doesn't need any of them; it's handy for other games. [macgamefix.app](https://macgamefix.app/) · [GitHub](https://github.com/MathiasKowoll/MacGameFix)
+
+The script itself only needs what ships with macOS (`sh`, `ditto`, `plutil`) and `git` to clone the repo. You can also download it as a ZIP.
+
 ## Why it fails
 
 | Graphics backend | What MIO's log shows | Result |
