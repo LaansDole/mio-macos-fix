@@ -98,3 +98,15 @@ A CrossOver or NotProton runner update puts D3DMetal 3.0 back. If the "Incompati
 
 - The D3DMetal 4 swap procedure comes from Apple's GPTK Read Me and from [webmonarch/crossover-dx12-fix](https://github.com/webmonarch/crossover-dx12-fix).
 - The NotProton runner layout comes from [MacGameFix](https://macgamefix.app/).
+
+## Let an AI agent do it
+
+This repo includes an [Agent Skill](https://agentskills.io/specification) that walks an AI coding agent through the diagnosis and fix: [`skills/fixing-mio-on-mac/SKILL.md`](skills/fixing-mio-on-mac/SKILL.md).
+
+```sh
+git clone https://github.com/LaansDole/mio-macos-fix
+mkdir -p ~/.claude/skills && cp -R mio-macos-fix/skills/fixing-mio-on-mac ~/.claude/skills/   # Claude Code
+# Codex / Copilot CLI / Gemini CLI also read ~/.agents/skills/
+```
+
+Then ask the agent something like *"MIO says Incompatible GPU on my Mac, fix it"*. The agent reads the game's log, checks your D3DMetal version and runs `fix.sh` after you approve. You still download the Game Porting Toolkit yourself, because it needs your Apple ID.
