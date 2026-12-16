@@ -55,7 +55,7 @@ The launch flags `--disable-gpu-pipe --disable-occlusion-culling`, which get sug
 4. Run:
    ```sh
    git clone https://github.com/LaansDole/mio-macos-fix && cd mio-macos-fix
-   ./fix.sh apply
+   ./scripts/fix.sh apply
    ```
    This updates every NotProton runner, plus `/Applications/CrossOver.app` if you have it. The original files are kept as `external.d3dm-stock` / `wine.d3dm-stock`.
    - **CrossOver.app only:** macOS blocks writes to signed apps (even `sudo` doesn't help). Allow your terminal under *System Settings → Privacy & Security → App Management*, relaunch the terminal, and run the script again. NotProton runners live in `~/Library` and don't need this.
@@ -64,12 +64,12 @@ The launch flags `--disable-gpu-pipe --disable-occlusion-culling`, which get sug
 6. Launch MIO.
 7. **Only if the black ink outlines are missing** on the High preset: this was reported on M1-generation GPUs, and Low looks better there. Run the optional one-byte patch that keeps the game off its 64-bit-atomics shader path:
    ```sh
-   ./fix.sh no-atomics          # or: ./fix.sh no-atomics "<bottle>/drive_c/.../MIO/mio.exe"
-   ./fix.sh atomics             # undo
+   ./scripts/fix.sh no-atomics          # or: ./scripts/fix.sh no-atomics "<bottle>/drive_c/.../MIO/mio.exe"
+   ./scripts/fix.sh atomics             # undo
    ```
    The patch changes the `je` after the game's `all required int64 capabilities are set` check into a `jmp`. It finds that spot by its byte pattern and refuses any build where the pattern isn't there exactly once (tested on build r21756 / patch3-rc3). Steam's *Verify integrity of game files* and game updates also undo it. After patching, the log no longer prints `enabling atomic 64 shader variants`.
 
-To install into one specific `apple_gptk` folder only: `./fix.sh apply "/path/to/lib64/apple_gptk"`.
+To install into one specific `apple_gptk` folder only: `./scripts/fix.sh apply "/path/to/lib64/apple_gptk"`.
 
 ## Check it worked
 
@@ -86,11 +86,11 @@ The adapter name `AMD Compatibility Mode` is normal for D3DMetal.
 ## Undo / after updates
 
 ```sh
-./fix.sh status   # D3DMetal version in each runner / CrossOver.app
-./fix.sh revert   # restore the stock D3DMetal 3.0
+./scripts/fix.sh status   # D3DMetal version in each runner / CrossOver.app
+./scripts/fix.sh revert   # restore the stock D3DMetal 3.0
 ```
 
-A CrossOver or NotProton runner update puts D3DMetal 3.0 back. If the "Incompatible GPU" dialog returns, run `./fix.sh apply` again.
+A CrossOver or NotProton runner update puts D3DMetal 3.0 back. If the "Incompatible GPU" dialog returns, run `./scripts/fix.sh apply` again.
 
 ## Caveats
 
@@ -117,4 +117,4 @@ mkdir -p ~/.claude/skills && cp -R mio-macos-fix/skills/fixing-mio-on-mac ~/.cla
 # Codex / Copilot CLI / Gemini CLI also read ~/.agents/skills/
 ```
 
-Then ask the agent something like *"MIO says Incompatible GPU on my Mac, fix it"*. The agent reads the game's log, checks your D3DMetal version and runs `fix.sh` after you approve. You still download the Game Porting Toolkit yourself, because it needs your Apple ID.
+Then ask the agent something like *"MIO says Incompatible GPU on my Mac, fix it"*. The agent reads the game's log, checks your D3DMetal version and runs `scripts/fix.sh` after you approve. You still download the Game Porting Toolkit yourself, because it needs your Apple ID.

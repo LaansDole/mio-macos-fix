@@ -21,17 +21,17 @@ MIO uses its **own engine, not Unreal**. It needs D3D12 with shader model 6.6 to
 | `shader model support: 6.6`, 0 `ignoring variant V_ATOMICS_64` lines | Fixed |
 
 ## Fix
-1. Check what's installed: `./fix.sh status`, run from a clone of the repo. It lists every NotProton runner and CrossOver.app with its D3DMetal version.
+1. Check what's installed: `./scripts/fix.sh status`, run from a clone of the repo. It lists every NotProton runner and CrossOver.app with its D3DMetal version.
 2. GPTK needs an Apple ID, so **ask the user** to download it from https://developer.apple.com/download/all/?q=game%20porting%20toolkit and mount the inner *Evaluation environment for Windows games* disk image. Check that `/Volumes/Evaluation environment for Windows games*/redist/lib` exists.
-3. Get the user's OK, then have them quit Steam and CrossOver and run `./fix.sh apply`. It backs up the originals as `*.d3dm-stock`.
+3. Get the user's OK, then have them quit Steam and CrossOver and run `./scripts/fix.sh apply`. It backs up the originals as `*.d3dm-stock`.
    - CrossOver.app writes fail with `Operation not permitted` until the terminal has **App Management** permission (System Settings → Privacy & Security). `sudo` doesn't help. NotProton runners in `~/Library` don't need the permission.
 4. Remove any backend override:
    - Steam launch options → `%command% --disable-occlusion-culling`, with no `CX_GRAPHICS_BACKEND=dxvk`. In Windows Steam inside a bottle, use only the flag. The flag stops walls flickering or vanishing under D3DMetal.
    - Bottle graphics → **D3DMetal**.
 5. Launch the game and check the log table above.
-6. Ink outlines missing on High (seen on M1-generation GPUs)? With the user's OK, run `./fix.sh no-atomics [path/to/mio.exe]`, a one-byte patch that skips the 64-bit-atomics path. Undo with `./fix.sh atomics` or Steam's Verify integrity. If it prints `unsupported MIO build`, don't patch by hand.
+6. Ink outlines missing on High (seen on M1-generation GPUs)? With the user's OK, run `./scripts/fix.sh no-atomics [path/to/mio.exe]`, a one-byte patch that skips the 64-bit-atomics path. Undo with `./scripts/fix.sh atomics` or Steam's Verify integrity. If it prints `unsupported MIO build`, don't patch by hand.
 
-To undo: `./fix.sh revert`. A CrossOver or NotProton update puts D3DMetal 3.0 back, so run `apply` again after updates.
+To undo: `./scripts/fix.sh revert`. A CrossOver or NotProton update puts D3DMetal 3.0 back, so run `apply` again after updates.
 
 ## Common mistakes
 | Mistake | Reality |

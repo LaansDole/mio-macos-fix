@@ -2,15 +2,15 @@
 # Swap D3DMetal 3.0 for D3DMetal 4 (Game Porting Toolkit 4) so MIO: Memories in Orbit
 # sees shader model 6.6 under CrossOver / NotProton.
 #
-#   ./fix.sh status  [apple_gptk_dir]   show the D3DMetal version in each target
-#   ./fix.sh apply   [apple_gptk_dir]   back up the bundled D3DMetal, copy in GPTK 4
-#   ./fix.sh revert  [apple_gptk_dir]   restore the backup
+#   ./scripts/fix.sh status  [apple_gptk_dir]   show the D3DMetal version in each target
+#   ./scripts/fix.sh apply   [apple_gptk_dir]   back up the bundled D3DMetal, copy in GPTK 4
+#   ./scripts/fix.sh revert  [apple_gptk_dir]   restore the backup
 #
 # Without a directory it acts on every NotProton runner and on /Applications/CrossOver.app.
 #
 # Optional, only if ink outlines are missing on High (reported on M1-generation GPUs):
-#   ./fix.sh no-atomics [mio.exe]   1-byte patch: never enable the 64-bit-atomics shaders
-#   ./fix.sh atomics    [mio.exe]   undo it (Steam "Verify integrity" also undoes it)
+#   ./scripts/fix.sh no-atomics [mio.exe]   1-byte patch: never enable the 64-bit-atomics shaders
+#   ./scripts/fix.sh atomics    [mio.exe]   undo it (Steam "Verify integrity" also undoes it)
 set -eu
 
 cmd=${1:-status}
